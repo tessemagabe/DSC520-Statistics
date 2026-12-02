@@ -1,0 +1,146 @@
+---
+title: "Week 1 Exercise"
+author: "Gabe Tessema"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r attribution, echo=TRUE}
+
+
+# ============================================
+# Title: Week 1 Exercise (W3Schools Tutorial)
+# Author: W3Schools
+# Date: 01 December 2026
+# Modified By: Gabe Tessema
+# Description: This program demonstrates the foundational R concepts 
+# covered in the W3Schools tutorial, including data structures, graphics, 
+# and basic statistics.
+# ============================================
+```
+
+# Part 1: R Tutorial
+
+Below is my practice with basic R variables and data types from the W3Schools tutorial.
+
+```{r r-basics, echo=TRUE}
+# Creating a variable for a Target guest's name to use in a greeting.
+target_guest_name <- "Gabe"
+print(target_guest_name)
+
+# Combining strings using paste() to build a dynamic greeting.
+# This is useful if you need to generate labels or reports.
+greeting <- paste("Hello,", target_guest_name, "welcome to Target!")
+print(greeting)
+
+# Testing basic math operators to ensure the console handles standard arithmetic.
+# I used a calculation for a 15% discount on a hypothetical item.
+item_price <- 20
+discount <- 0.15
+final_price <- item_price * (1 - discount)
+print(final_price)
+```
+
+***My Commentary:***
+The basic syntax feels very intuitive. Creating variables using `<-` was easy to pick up, and it's nice that R doesn't require you to declare data types upfront like some other languages. The `paste()` function is a great feature for generating dynamic text, which I could see being useful for creating automated reports or labels. At first, I thought it was similar to JS since I have a background in web development, but I found that R is deeply focused on statistics and data analysis rather than building traditional websites. 
+
+# Part 2: R Data Structures
+
+Here, I practice creating vectors, lists, and data frames.
+
+```{r data-structures, echo=TRUE}
+# Creating a vector of clearance item prices.
+# Vectors are useful for holding multiple related values in a single variable.
+clearance_prices <- c(4.99, 9.99, 14.99, 19.99)
+print(clearance_prices)
+
+# Calculating the average (mean) price of these items.
+# This gives a quick summary of the clearance inventory's value.
+mean_price <- mean(clearance_prices)
+print(mean_price)
+
+# Creating a data frame to represent a small guest feedback table.
+# I used a data frame because it's the closest R structure to a spreadsheet,
+# which makes it easy to organize structured data like ratings.
+feedback_df <- data.frame(
+  target_Guest_ID = c(1, 2, 3),
+  Rating = c(5, 4, 3),
+  Comment = c("Great service", "Long line", "Helpful staff")
+)
+print(feedback_df)
+```
+
+***My Commentary***
+This section was where R started to feel different from other tools I've used. Vectors were straightforward, but the data frame felt like a spreadsheet with superpowers. I really liked how `summary()` can automatically give useful statistics without extra work. Factors were the trickiest part for me at first, but then I realized they're perfect for categorical data like product categories or employee roles. I could see a data frame being useful for something like tracking **guest feedback at Target.**
+
+# Part 3: R Graphics
+
+This section demonstrates plotting data visually using R's built-in graphics.
+
+```{r graphics, echo=TRUE}
+# Creating a simple bar chart for hypothetical Target sales by category.
+# Bar charts are great for comparing quantities across different categories.
+categories <- c("Electronics", "Groceries", "Clothing", "Home")
+sales <- c(300, 450, 200, 350)
+
+barplot(sales, 
+        names.arg = categories, 
+        main = "Sales by Category", 
+        col = "steelblue",
+        ylab = "Sales (in thousands)")
+
+# Creating a histogram of guest ratings.
+# Histograms are useful for seeing the distribution of numerical data.
+# I generated random normal data to simulate a realistic spread of ratings.
+set.seed(123) 
+ratings <- rnorm(100, mean = 4, sd = 0.5) 
+
+hist(ratings, 
+     main = "Guest Ratings Distribution", 
+     xlab = "Rating", 
+     col = "lightgreen")
+```
+
+***My Commentary***
+I enjoyed this section the most because I could actually see what the data was doing. The bar chart was simple to set up, and I appreciated how many customization options there are (like colors and labels). As a **Checkout Advocate at Target** , I see daily how busy our registers get, and a bar chart like this would be incredibly useful for a manager to visualize which product categories are driving the most sales. The histogram was interesting because I used `rnorm()` to generate fake guest ratings; it was cool to watch a bell curve form, and I can see how management could use this to quickly see if customer satisfaction scores at checkout are consistent
+
+
+# Part 4: R Statistics
+
+This final section covers basic statistical calculations and linear regression.
+
+```{r statistics, echo=TRUE}
+# Creating a vector of wait times (in minutes) to analyze.
+wait_times <- c(5, 10, 10, 15, 20, 25, 10)
+
+# Calculating the median wait time.
+# The median is useful because it isn't skewed by extreme outliers.
+median_wait <- median(wait_times)
+print(median_wait)
+
+# Writing a custom function to find the mode (most frequent wait time).
+# I had to write this manually because R doesn't have a built-in mode function.
+get_mode <- function(v) {
+  uniqv <- unique(v)
+  uniqv[which.max(tabulate(match(v, uniqv)))]
+}
+mode_wait <- get_mode(wait_times)
+print(mode_wait)
+
+# Creating a linear regression model.
+# I am testing if there is a relationship between the number of checkout lanes open 
+# and the average wait time.
+# lanes_open = x (independent variable), wait_time = y (dependent variable)
+lanes_open <- c(1, 2, 3, 4, 5)
+wait_time <- c(25, 18, 12, 8, 5)
+
+model <- lm(wait_time ~ lanes_open)
+summary(model)
+```
+***My Commentary***
+This section felt the most "data science" to me. As a **Checkout Advocate at Target**, I deal with wait times and lane availability firsthand every single shift. Mean and median were straightforward, but I found it interesting that R doesn't have a built-in mode function—I had to write a custom one, which surprised me. The linear regression was the highlight. Seeing summary(model) show me the coefficients, R-squared, and p-values was eye-opening. It was like R was doing the advanced statistics I'd only read about. I could see this exact model being used to prove to store management why we need more checkout lanes open on a busy Saturday to reduce guest wait times.
