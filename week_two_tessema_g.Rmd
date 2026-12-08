@@ -1,0 +1,140 @@
+---
+title: "Week 2 Exercise"
+author: "Gabe Tessema"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(ggplot2)
+library(dplyr)
+library(lubridate)
+```
+
+```{r}
+
+# Automatically download the CSV from Bellevue's GitHub if it doesn't exist locally
+file_url <- "https://raw.githubusercontent.com/bellevue-university/dsc520/master/assignments/version_two/10_11_week/week_02_and_03/sales_data_sample.csv"
+if (!file.exists("sales_data_sample.csv")) {
+  download.file(file_url, "sales_data_sample.csv")
+}
+
+# Load the data and format the date
+sales <- read.csv("sales_data_sample.csv", stringsAsFactors = FALSE)
+sales$OrderDate <- as.Date(sales$OrderDate, format = "%m/%d/%Y")
+```
+## 1. Bar Graph: Total Sales by Product
+
+```{r}
+# The first chart (Bar Graph) answers 'How much total money did we make?'
+# I used group_by() and summarise() to add up the dollar amounts (TotalSales) 
+# for each product before plotting it with geom_col().
+
+product_sales <- sales %>%
+  group_by(Product) %>%
+  summarise(Total_Sales = sum(TotalSales))
+
+ggplot(product_sales, aes(x = reorder(Product, -Total_Sales), y = Total_Sales, fill = Product)) +
+  geom_col() +
+  labs(title = "Total Sales by Product",
+       x = "Product",
+       y = "Total Sales ($)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## 2. Pie Chart: Sales Share by Region
+  
+```{r}
+
+region_sales <- sales %>%
+  group_by(Region) %>%
+  summarise(Total_Sales = sum(TotalSales)) %>%
+  mutate(Share = round(Total_Sales / sum(Total_Sales) * 100, 1),
+         Label = paste0(Region, "\n", Share, "%"))
+
+ggplot(region_sales, aes(x = "", y = Total_Sales, fill = Region)) +
+  geom_col(width = 1) +
+  coord_polar(theta = "y") +
+  geom_text(aes(label = Label), position = position_stack(vjust = 0.5), size = 3.5) +
+  labs(title = "Sales Share by Region", fill = "Region") +
+  theme_void()
+```
+
+## 3. Box Plots: Sales and Quantities by Region
+
+This box plot shows the distribution of individual sales by region. The thick black line indicates the median sale, which is roughly $300 across all four regions. The colored boxes show where the middle 50% of sales fall, roughly between $100 and $600. The dots at the top represent outliers—unusually large orders that exceeded $1,500. Overall, the chart shows that while sales volume is consistent across regions, every region occasionally experiences massive orders.
+
+```{r}
+# Sales by region
+ggplot(sales, aes(x = Region, y = TotalSales, fill = Region)) +
+  geom_boxplot() +
+  labs(title = "Distribution of Sales by Region",
+       x = "Region", y = "Sales ($)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+#### 3a. Box Plots: Distribution of item quantities 
+This box plot shows the distribution of item quantities ordered across the four regions. The thick black line shows the median order quantity is about 9 items in every region. The colored boxes indicate that the middle 50% of orders fall between 5 and 15 items. Unlike the sales chart, there are no outlier dots here, meaning no single order was abnormally large compared to the rest. Overall, the chart shows that customers order a very consistent number of items per transaction, regardless of their region.
+
+```{r}
+
+# Quantities by region
+ggplot(sales, aes(x = Region, y = Quantity, fill = Region)) +
+  geom_boxplot() +
+  labs(title = "Distribution of Quantities by Region",
+       x = "Region", y = "Quantity") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# Quantities by region
+ggplot(sales, aes(x = Region, y = Quantity, fill = Region)) +
+  geom_boxplot() +
+  labs(title = "Distribution of Quantities by Region",
+       x = "Region", y = "Quantity") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## 4. Histogram: Count of Orders by Product
+
+```{r}
+
+# The fourth chart (Histogram of Counts) answers 'How many times was this product ordered?'
+# For this chart, I used geom_bar() on the raw data. 
+# R automatically counted the number of rows (transactions) for each product 
+# without me needing to do any math first. 
+# One shows Revenue (Sum), and the other shows Popularity (Count).
+
+ggplot(sales, aes(x = Product, fill = Product)) +
+  geom_bar() +
+  labs(title = "Count of Orders by Product",
+       x = "Product", y = "Number of Orders") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+## 5. Radial Plot: Total Sales by Month
+
+This radial plot displays the total sales revenue for each month of the year. The length of each 'slice' represents the total sales for that month. October generated the highest total sales, followed closely by December and August. February and May were the lowest-performing months. Because the plot is circular, it is easy to quickly spot the seasonal highs and lows at a glance.
+
+```{r}
+
+sales$Month <- month(sales$OrderDate, label = TRUE, abbr = TRUE)
+
+month_sales <- sales %>%
+  group_by(Month) %>%
+  summarise(Total_Sales = sum(TotalSales)) %>%
+  mutate(Month = factor(Month, levels = month.abb))
+
+ggplot(month_sales, aes(x = Month, y = Total_Sales, fill = Month)) +
+  geom_col() +
+  coord_polar() +
+  labs(title = "Total Sales by Month (Radial Plot)",
+       x = NULL, y = "Total Sales ($)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
