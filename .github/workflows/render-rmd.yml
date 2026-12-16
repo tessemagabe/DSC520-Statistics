@@ -20,7 +20,7 @@ jobs:
 
       - name: Install R dependencies
         run: |
-          install.packages(c("rmarkdown", "knitr", "tidyverse"))
+          install.packages(c("rmarkdown", "knitr", "tidyverse", "moments"))
         shell: Rscript {0}
 
       - name: Render R Markdown
