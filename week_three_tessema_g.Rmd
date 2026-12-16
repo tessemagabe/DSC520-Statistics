@@ -1,0 +1,488 @@
+---
+title: "Week 3 Exercise: Descriptive Statistics"
+author: "Tessema Gabe"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+```{r}
+
+# Load required libraries
+library(ggplot2)
+library(moments) 
+```
+
+**Introduction**
+For this assignment, I am using the sales_data_sample.csv dataset from Week 2. To compute descriptive statistics, I will focus on three numeric variables: TotalSales, Quantity, and UnitPrice.
+
+TotalSales and UnitPrice are continuous numeric variables, while Quantity is a discrete numeric variable because it represents whole-number counts. These variables are well-suited for analyzing central tendency, dispersion, and higher-order moments.
+
+I will use histograms, density plots, and boxplots to examine their distributions and identify patterns, variability, and potential outliers. I will also experiment with histogram binning to compare sales distributions across different regions.
+
+First, I need to load the data and ensure the data path matches the structure in my GitHub repository.
+
+```{r}
+
+# Load the data
+sales_data <- read.csv("sales_data_sample.csv")
+```
+**1. Visual Distributions**
+
+```{r}
+
+# Base R Histogram
+hist(sales_data$TotalSales, 
+     main = "Distribution of Total Sales", 
+     xlab = "Total Sales ($)", 
+     col = "skyblue", 
+     border = "white",
+     breaks = 20)
+
+# Density Plot
+plot(density(sales_data$TotalSales), 
+     main = "Density Plot of Total Sales", 
+     xlab = "Total Sales ($)", 
+     col = "darkblue", 
+     lwd = 2)
+```
+
+**My Interpretation:**
+The histogram and density plot show that TotalSales is heavily right-skewed. Statistically, this means that the vast majority of orders have relatively low total sales value. Still, a long “tail” extends to the right, representing a few massive, high-value orders (outliers). From a business perspective, this pattern is common in retail environments, where most customers buy a little, but a few high-spending customers or wholesale orders skew the extremes.
+
+**2. Central Tendency**
+
+```{r}
+
+# Numeric calculations
+mean_sales <- mean(sales_data$TotalSales, na.rm = TRUE)
+median_sales <- median(sales_data$TotalSales, na.rm = TRUE)
+
+# Custom function for Mode (since R doesn't have a built-in mode for continuous data easily)
+get_mode <- function(v) {
+  uniqv <- unique(v)
+  uniqv[which.max(tabulate(match(v, uniqv)))]
+}
+# Note: Mode isn't highly useful for continuous currency, but I'll run it as requested.
+mode_sales <- get_mode(sales_data$TotalSales)
+
+# Visual: Adding mean and median to a histogram
+hist(sales_data$TotalSales, main = "Total Sales with Mean and Median", xlab = "Total Sales ($)", col = "lightgreen", breaks = 20)
+abline(v = mean_sales, col = "red", lwd = 2, lty = 2)   # Mean line
+abline(v = median_sales, col = "blue", lwd = 2, lty = 2) # Median line
+legend("topright", legend = c("Mean", "Median"), col = c("red", "blue"), lty = 2, lwd = 2)
+```
+
+***Mean:*** `r round(mean_sales, 2)`  
+***Median:*** `r round(median_sales, 2)`  
+***Mode:*** `r round(mode_sales, 2)`
+
+**My Interpretation**
+The mean (`r round(mean_sales, 2)`) is significantly higher than the median (`r round(median_sales, 2)`). This mathematically confirms the right-skew we saw in the histogram. Because extremely high-value orders pull up the average, the mean is not a good representation of the "typical" sale. In my opinion, the median is a much better measure of central tendency because it is less affected by outliers. The median tells us that 50% of the orders are below roughly `$`r round(median_sales, 2)`, which feels much more realistic for a standard transaction. The mode (`r round(mode_sales, 2)`) further suggests that many orders occur at relatively low sales, reinforcing my assumption.
+
+**3. Measures of Dispersion**
+
+```{r}
+
+# Numeric calculations
+variance_sales <- var(sales_data$TotalSales, na.rm = TRUE)
+sd_sales <- sd(sales_data$TotalSales, na.rm = TRUE)
+range_sales <- range(sales_data$TotalSales, na.rm = TRUE)
+
+# Visual: Boxplot to show spread
+boxplot(sales_data$TotalSales, 
+        main = "Boxplot of Total Sales", 
+        ylab = "Total Sales ($)", 
+        col = "orange")
+```
+
+***Variance:*** `r round(variance_sales, 2)`  
+***Standard Deviation:*** `r round(sd_sales, 2)`  
+***Range:*** `$`r round(range_sales[1], 2)` to `$`r round(range_sales[2], 2)`
+
+**My Interpretation:**
+The boxplot shows substantial variability in Total Sales. The wide box (IQR), long upper whisker, and numerous high-value outliers tells me that sales values are widely dispersed. The numerical measures of dispersion support this visual evidence. The standard deviation of `r round(sd_sales, 2)` is nearly as large as the mean (`r round(mean_sales, 2)` ), suggesting considerable variation in transaction amounts. The range of  `$`r round(range_sales[1], 2)` to `$`r round(range_sales[2], 2)` further demonstrates the large spread between the smallest and largest sales. Overall, the data exhibit significant dispersion, with a small number of large transactions contributing to the variability and right-skewed distribution.
+
+**4. Interquartile Range (IQR)**
+
+```{r}
+
+iqr_sales <- IQR(sales_data$TotalSales, na.rm = TRUE)
+
+# Visual depiction of IQR
+boxplot(
+  sales_data$TotalSales,
+  main = "Interquartile Range (IQR) of Total Sales",
+  ylab = "Total Sales ($)",
+  col = "lightblue"
+)
+```
+
+**My Interpretation:**
+The box in the boxplot represents the Interquartile Range (IQR), showing the middle 50% of sales values between the first quartile (Q1) and third quartile (Q3).
+
+The IQR is `r round(iqr_sales, 2)`. Because the IQR represents the middle 50% of the data, this tells me that half of all orders fall within a `$`r round(iqr_sales, 2)` window. Compared to the massive overall range, this IQR is actually quite small. This suggests that the middle 50% of transactions have a considerable spread, although the overall range is much larger because of unusually high-value sales.
+
+**5. Statistical Moments**
+
+```{r}
+
+skewness_val <- skewness(sales_data$TotalSales)
+kurtosis_val <- kurtosis(sales_data$TotalSales)
+```
+***Skewness:*** `r round(skewness_val, 2)`  
+***Kurtosis:*** `r round(kurtosis_val, 2)`
+
+**My Interpretation:**
+The first four statistical moments are the mean, variance, skewness, and kurtosis. Together, these measures describe the center, spread, shape, and tails of a distribution. Examining these moments provides a more complete understanding of the sales data than looking at a single statistic alone.
+
+The skewness is `r round(skewness_val, 2)`. Any value above 0 indicates a right skew, but a value this high indicates severe skew.
+
+The kurtosis is `r round(kurtosis_val, 2)`, which is higher than the normal distribution's value of 3. This suggests heavier tails and a greater possibility of extreme sales values. I find this interesting because it shows how unusually large transactions can influence the overall sales distribution.
+
+**6. Experimenting with Binning**
+
+*Note:* Since Region is a categorical variable, I first used boxplots to compare TotalSales across geographic regions. I then experimented with histogram binning by dividing TotalSales into 10 intervals for each region. This allows me to compare both the variability and frequency of sales values across regions.
+
+```{r}
+
+# Binning TotalSales by Region to visualize the spread across categories
+ggplot(sales_data, aes(x = Region, y = TotalSales, fill = Region)) +
+  geom_boxplot(alpha = 0.7) +
+  labs(title = "Total Sales Distribution by Region", 
+       x = "Region", 
+       y = "Total Sales ($)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+**My Interpretation:**
+The boxplots show that the North and West regions have the greatest variability and the most extreme outliers. In contrast, the East region appears to have a somewhat tighter clustering of sales values. All regions exhibit right-skewed distributions, as indicated by the high-value outliers above the upper whiskers. This visualization helps highlight regional differences in sales patterns and identifies areas where unusually large transactions occur. Such insights can help stakeholders better understand sales behavior across regions and identify markets that contribute disproportionately to total sales.
+
+```{r}
+
+# Experiment with histogram binning by Region
+ggplot(sales_data, aes(x = TotalSales)) +
+  geom_histogram(bins = 10, fill = "skyblue", color = "white") +
+  facet_wrap(~Region) +
+  labs(
+    title = "Histogram of Total Sales by Region",
+    x = "Total Sales ($)",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+
+**My Interpretation:** 
+
+Histogram Binning
+
+The histograms divide TotalSales into 10 intervals for each region, allowing me to compare how frequently different sales amounts occur. This helps me understand how sales are distributed within each region rather than just comparing their overall spread. I also find it interesting that changing the number of bins can affect how clearly the distribution patterns appear.
+
+**7. Descriptive Statistics for Quantity**
+
+For this section, I will analyze Quantity, which represents the number of items in each order. Unlike TotalSales, Quantity is a discrete numeric variable because items are counted in whole numbers. I want to understand how order quantities are distributed and whether customers tend to purchase smaller or larger quantities.
+
+```{r}
+# Histogram showing the distribution of Quantity
+hist(sales_data$Quantity,
+     main = "Distribution of Order Quantity",
+     xlab = "Quantity",
+     col = "skyblue",
+     border = "white",
+     breaks = 19)
+
+# Density plot showing the overall shape
+plot(density(sales_data$Quantity),
+     main = "Density Plot of Quantity",
+     xlab = "Quantity",
+     col = "darkblue",
+     lwd = 2)
+```
+
+**My Interpretation:**
+The histogram and density plot show that Quantity has a relatively balanced distribution, with orders ranging from 1 to 19 items. Unlike TotalSales, which is heavily right-skewed, Quantity does not show a strong tendency toward either smaller or larger orders. This is supported by the skewness value of 0.08, which is close to zero.
+
+From a retail perspective, I find this interesting because customers purchase different quantities of items rather than concentrating heavily on one particular order size.
+
+**Central Tendency for Quantity**
+
+```{r}
+# Calculate mean, median, and mode for Quantity
+mean_quantity <- mean(sales_data$Quantity, na.rm = TRUE)
+median_quantity <- median(sales_data$Quantity, na.rm = TRUE)
+mode_quantity <- get_mode(sales_data$Quantity)
+
+# Visualize mean and median on a histogram
+hist(sales_data$Quantity,
+     main = "Quantity with Mean and Median",
+     xlab = "Quantity",
+     col = "lightgreen",
+     border = "white",
+     breaks = seq(0.5, 19.5, by = 1))
+
+# Add mean and median lines
+abline(v = mean_quantity, col = "red", lwd = 2, lty = 2)
+abline(v = median_quantity, col = "blue", lwd = 2, lty = 2)
+
+# Add legend
+legend("topright",
+       legend = c("Mean", "Median"),
+       col = c("red", "blue"),
+       lty = 2,
+       lwd = 2)
+```
+
+***Mean:*** `r round(mean_quantity, 2)`
+
+***Median:*** `r round(median_quantity, 2)`
+
+***Mode:*** `r round(mode_quantity, 2)`
+
+**My Interpretation:**
+The mean quantity is `r round(mean_quantity, 2)` items, while the median is `r round(median_quantity, 2)`. Since these values are close, the distribution appears relatively balanced.
+
+Interestingly, the mode is `r round(mode_quantity, 2)`, meaning single-item orders occur most frequently. However, the higher mean and median indicate that larger orders also contribute substantially to overall purchasing activity.
+
+From a retail perspective, this suggests that customers have different purchasing habits, ranging from single-item purchases to larger transactions.
+
+**Measures of Dispersion for Quantity**
+
+```{r}
+# Calculate measures of dispersion for Quantity
+variance_quantity <- var(sales_data$Quantity, na.rm = TRUE)
+sd_quantity <- sd(sales_data$Quantity, na.rm = TRUE)
+range_quantity <- range(sales_data$Quantity, na.rm = TRUE)
+
+# Visualize the spread of Quantity using a boxplot
+boxplot(sales_data$Quantity,
+        main = "Boxplot of Order Quantity",
+        ylab = "Quantity",
+        col = "orange")
+```
+
+***Variance:*** `r round(variance_quantity, 2)`
+
+***Standard Deviation:*** `r round(sd_quantity, 2)` 
+
+***Range:*** `r range_quantity[1]` to `r range_quantity[2]` 
+
+**My Interpretation:**
+The variance is `r round(variance_quantity, 2)`, while the standard deviation is `r round(sd_quantity, 2)`. These measures help me understand how much the number of items purchased varies across orders.
+
+The standard deviation tells me how much order quantities typically differ from the mean. The quantities range from `r range_quantity[1]` to `r range_quantity[2]` items, showing the difference between the smallest and largest orders.
+
+The boxplot provides a visual representation of this spread, including the median, quartiles, and any potential outliers. From a retail perspective, understanding variations in order quantities can help businesses identify purchasing patterns and make better inventory decisions.
+
+**Interquartile Range (IQR) for Quantity**
+
+```{r}
+# Calculate the first and third quartiles
+q1_quantity <- quantile(sales_data$Quantity, 0.25, na.rm = TRUE)
+q3_quantity <- quantile(sales_data$Quantity, 0.75, na.rm = TRUE)
+
+# Calculate the IQR
+iqr_quantity <- IQR(sales_data$Quantity, na.rm = TRUE)
+
+# Visualize the IQR using a boxplot
+boxplot(sales_data$Quantity,
+        main = "Interquartile Range (IQR) of Quantity",
+        ylab = "Quantity",
+        col = "lightblue")
+```
+
+**First Quartile (Q1):** `r round(q1_quantity, 2)`
+
+**Third Quartile (Q3):** `r round(q3_quantity, 2)`
+
+**Interquartile Range (IQR):** `r round(iqr_quantity, 2)`
+
+**My Interpretation:**
+The box in the boxplot represents the middle 50% of order quantities, extending from the first quartile (Q1) of `r round(q1_quantity, 2)` to the third quartile (Q3) of `r round(q3_quantity, 2)`.
+
+The IQR is `r round(iqr_quantity, 2)`, which measures the spread of the middle half of the orders. Unlike the overall range, the IQR is less affected by unusually small or large quantities.
+
+From a retail perspective, I find the IQR useful because it helps identify the range of quantities commonly purchased without allowing extreme orders to dominate the analysis.
+
+**Statistical Moments for Quantity**
+
+```{r}
+# Calculate skewness and kurtosis for Quantity
+skewness_quantity <- skewness(sales_data$Quantity)
+kurtosis_quantity <- kurtosis(sales_data$Quantity)
+```
+**1st Moment (Mean):** `r round(mean_quantity, 2)`
+
+**2nd Moment (Variance):** `r round(variance_quantity, 2)`
+
+**3rd Moment (Skewness):** `r round(skewness_quantity, 2)`
+
+**4th Moment (Kurtosis):** `r round(kurtosis_quantity, 2)`
+
+**My Interpretation:**
+The first four statistical moments describe the center, spread, shape, and tails of the Quantity distribution.
+
+The mean of `r round(mean_quantity, 2)` represents the average number of items purchased, while the variance of `r round(variance_quantity, 2)` shows the variation in order quantities.
+
+The skewness of `r round(skewness_quantity, 2)` is very close to zero, suggesting that Quantity has a nearly symmetric distribution. Unlike TotalSales, there is little evidence of significant skewness.
+
+The kurtosis of `r round(kurtosis_quantity, 2)` is below the normal distribution's value of 3, suggesting lighter tails. This indicates that extreme quantities are less prominent than they would be in a normal distribution.
+
+From a retail perspective, I find this interesting because order quantities appear relatively balanced, even though the monetary values of those orders vary considerably.
+
+**8. Descriptive Statistics for UnitPrice**
+
+For this section, I will analyze UnitPrice, which represents the price of individual products in the dataset. UnitPrice is a continuous numeric variable because prices can include decimal values. I want to examine how product prices are distributed and determine whether the dataset contains mostly lower-priced or higher-priced products.
+
+```{r}
+# Histogram showing the distribution of UnitPrice
+hist(sales_data$UnitPrice,
+     main = "Distribution of Unit Price",
+     xlab = "Unit Price ($)",
+     col = "skyblue",
+     border = "white",
+     breaks = 20)
+
+# Density plot showing the overall distribution
+plot(density(sales_data$UnitPrice),
+     main = "Density Plot of Unit Price",
+     xlab = "Unit Price ($)",
+     col = "darkblue",
+     lwd = 2)
+```
+
+**My Interpretation:**
+The histogram and density plot suggest that UnitPrice has a relatively balanced distribution. This is supported by the skewness value of 0.09, which is close to zero.
+
+Unlike TotalSales, which is heavily right-skewed, UnitPrice does not show a strong tendency toward either unusually high or low prices.
+
+From a retail perspective, I find this interesting because the dataset includes products across different price levels rather than being dominated by one extreme.
+
+**Central Tendency for UnitPrice**
+
+```{r}
+# Calculate mean, median, and mode for UnitPrice
+mean_unitprice <- mean(sales_data$UnitPrice, na.rm = TRUE)
+median_unitprice <- median(sales_data$UnitPrice, na.rm = TRUE)
+mode_unitprice <- get_mode(sales_data$UnitPrice)
+
+# Visualize mean and median on a histogram
+hist(sales_data$UnitPrice,
+     main = "Unit Price with Mean and Median",
+     xlab = "Unit Price ($)",
+     col = "lightgreen",
+     border = "white",
+     breaks = 20)
+
+# Add mean and median lines
+abline(v = mean_unitprice, col = "red", lwd = 2, lty = 2)
+abline(v = median_unitprice, col = "blue", lwd = 2, lty = 2)
+
+# Add legend
+legend("topright",
+       legend = c("Mean", "Median"),
+       col = c("red", "blue"),
+       lty = 2,
+       lwd = 2)
+```
+
+**Mean:** `r round(mean_unitprice, 2)`
+
+**Median:** `r round(median_unitprice, 2)`
+
+**Mode:** `r round(mode_unitprice, 2)`
+
+**My Interpretation:**
+The mean UnitPrice is $`r round(mean_unitprice, 2)`, while the median is $`r round(median_unitprice, 2)`. Since these values are close, the distribution appears relatively balanced without substantial influence from extreme prices.
+
+The mode is $`r round(mode_unitprice, 2)`, indicating the most frequently occurring unit price. However, the mode alone does not represent the overall pricing pattern.
+
+From a retail perspective, I find the median particularly useful because it provides a reasonable indication of the typical unit price without being heavily influenced by unusually high or low prices.
+
+**Measures of Dispersion for UnitPrice**
+
+```{r}
+# Calculate measures of dispersion for UnitPrice
+variance_unitprice <- var(sales_data$UnitPrice, na.rm = TRUE)
+sd_unitprice <- sd(sales_data$UnitPrice, na.rm = TRUE)
+range_unitprice <- range(sales_data$UnitPrice, na.rm = TRUE)
+
+# Visualize the spread of UnitPrice using a boxplot
+boxplot(sales_data$UnitPrice,
+        main = "Boxplot of Unit Price",
+        ylab = "Unit Price ($)",
+        col = "orange")
+```
+
+**Variance:** `r round(variance_unitprice, 2)`
+
+**Standard Deviation:** `r round(sd_unitprice, 2)`
+
+**Range:** $`r round(range_unitprice[1], 2)` to $`r round(range_unitprice[2], 2)`
+
+**My Interpretation:**
+The variance is `r round(variance_unitprice, 2)`, while the standard deviation is `r round(sd_unitprice, 2)`. These measures help me understand how much individual product prices vary across the dataset.
+
+The standard deviation shows how widely unit prices are spread around the average price. The prices range from $`r round(range_unitprice[1], 2)` to $`r round(range_unitprice[2], 2)`, showing the difference between the least expensive and most expensive unit prices.
+
+The boxplot provides a visual representation of this variation, including the median, quartiles, and any potential outliers. From a retail perspective, I find this useful because understanding price differences can help businesses evaluate their pricing strategies and product offerings.
+
+**Interquartile Range (IQR) for UnitPrice**
+
+```{r}
+# Calculate the first and third quartiles
+q1_unitprice <- quantile(sales_data$UnitPrice, 0.25, na.rm = TRUE)
+q3_unitprice <- quantile(sales_data$UnitPrice, 0.75, na.rm = TRUE)
+
+# Calculate the IQR
+iqr_unitprice <- IQR(sales_data$UnitPrice, na.rm = TRUE)
+
+# Visualize the IQR using a boxplot
+boxplot(sales_data$UnitPrice,
+        main = "Interquartile Range (IQR) of Unit Price",
+        ylab = "Unit Price ($)",
+        col = "lightblue")
+```
+
+**First Quartile (Q1):** $`r round(q1_unitprice, 2)`
+
+**Third Quartile (Q3):** $`r round(q3_unitprice, 2)`
+
+**Interquartile Range (IQR):** $`r round(iqr_unitprice, 2)`
+
+**My Interpretation:**
+The box in the boxplot represents the middle 50% of unit prices, extending from the first quartile (Q1) of $`r round(q1_unitprice, 2)` to the third quartile (Q3) of $`r round(q3_unitprice, 2)`.
+
+The IQR is $`r round(iqr_unitprice, 2)`, representing the difference between Q3 and Q1. This tells me how much the middle half of the unit prices varies without being heavily influenced by unusually high or low prices.
+
+From a retail perspective, I find the IQR useful because it provides a clearer picture of the typical price range. Unlike the overall range, which includes the highest and lowest prices, the IQR focuses on the middle 50% of the data, helping businesses better understand their pricing patterns.
+
+**Statistical Moments for UnitPrice**
+
+```{r}
+# Calculate skewness and kurtosis for UnitPrice
+skewness_unitprice <- skewness(sales_data$UnitPrice, na.rm = TRUE)
+kurtosis_unitprice <- kurtosis(sales_data$UnitPrice, na.rm = TRUE)
+```
+
+**1st Moment (Mean):** `r round(mean_unitprice, 2)`
+
+**2nd Moment (Variance):** `r round(variance_unitprice, 2)`
+
+**3rd Moment (Skewness):** `r round(skewness_unitprice, 2)`
+
+**4th Moment (Kurtosis):** `r round(kurtosis_unitprice, 2)`
+
+**My Interpretation:**
+The first four statistical moments provide a more complete understanding of the UnitPrice distribution.
+
+The mean of $`r round(mean_unitprice, 2)` represents the average unit price, while the variance of `r round(variance_unitprice, 2)` measures the variation in prices.
+
+The skewness of `r round(skewness_unitprice, 2)` is close to zero, indicating that UnitPrice has a nearly symmetric distribution.
+
+The kurtosis of `r round(kurtosis_unitprice, 2)` is below the normal distribution's value of 3, suggesting lighter tails and fewer extreme values compared with a normal distribution.
+
+From a retail perspective, I find this interesting because unit prices appear relatively balanced, while TotalSales shows considerably greater skewness and variability.
